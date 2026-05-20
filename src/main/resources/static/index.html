@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kardex — ManProducto</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #0f172a;
+            --accent: #38bdf8;
+            --accent2: #818cf8;
+            --surface: #1e293b;
+            --surface2: #263348;
+            --border: rgba(56,189,248,0.15);
+            --text: #e2e8f0;
+            --muted: #64748b;
+            --success: #34d399;
+            --danger: #f87171;
+            --warning: #fbbf24;
+        }
+        * { box-sizing: border-box; }
+        body { background: var(--primary); font-family: 'Sora', sans-serif; color: var(--text); min-height: 100vh; overflow-x: hidden; }
+        body::before {
+            content: ''; position: fixed; inset: 0;
+            background: radial-gradient(ellipse 80% 60% at 20% 10%, rgba(56,189,248,0.08) 0%, transparent 60%),
+                        radial-gradient(ellipse 60% 50% at 80% 80%, rgba(129,140,248,0.08) 0%, transparent 60%);
+            pointer-events: none; z-index: 0;
+        }
+
+        /* LOGIN */
+        #loginDiv { min-height:100vh; display:flex; align-items:center; justify-content:center; position:relative; z-index:1; }
+        .login-card { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:2.5rem; width:100%; max-width:420px; box-shadow:0 25px 60px rgba(0,0,0,0.4); animation:slideUp 0.5s ease both; }
+        @keyframes slideUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+        .login-logo { width:56px;height:56px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin:0 auto 1.5rem;box-shadow:0 8px 24px rgba(56,189,248,0.3); }
+        .login-title { font-size:1.5rem;font-weight:700;text-align:center;margin-bottom:0.3rem; }
+        .login-sub { color:var(--muted);font-size:0.85rem;text-align:center;margin-bottom:2rem; }
+        .login-tabs { display:flex; gap:0; margin-bottom:1.8rem; border-bottom:1px solid var(--border); }
+        .login-tab { flex:1; padding:0.6rem; background:transparent; border:none; color:var(--muted); font-family:'Sora',sans-serif; font-size:0.85rem; font-weight:600; cursor:pointer; transition:all .2s; }
+        .login-tab.active { color:var(--accent); border-bottom:2px solid var(--accent); }
+
+        /* INPUTS */
+        .form-control,.form-select { background:var(--primary);border:1px solid rgba(255,255,255,0.1);color:var(--text);border-radius:10px;padding:0.65rem 1rem;font-family:'Sora',sans-serif;font-size:0.9rem;transition:border-color .2s,box-shadow .2s; }
+        .form-control:focus,.form-select:focus { background:var(--primary);border-color:var(--accent);color:var(--text);box-shadow:0 0 0 3px rgba(56,189,248,0.15); }
+        .form-control::placeholder { color:var(--muted); }
+        .input-group-text { background:var(--primary);border:1px solid rgba(255,255,255,0.1);color:var(--muted);border-radius:10px 0 0 10px; }
+        .input-group .form-control { border-radius:0 10px 10px 0; }
+
+        /* BOTONES */
+        .btn-accent { background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:var(--primary);font-weight:700;border-radius:10px;padding:0.65rem 1.5rem;font-family:'Sora',sans-serif;transition:opacity .2s,transform .15s; }
+        .btn-accent:hover { opacity:.9;transform:translateY(-1px);color:var(--primary); }
+        .btn-outline-accent { border:1px solid var(--accent);color:var(--accent);border-radius:10px;padding:0.5rem 1rem;font-size:0.85rem;font-family:'Sora',sans-serif;background:transparent;transition:all .2s; }
+        .btn-outline-accent:hover { background:var(--accent);color:var(--primary); }
+        .btn-icon { width:32px;height:32px;border-radius:8px;border:none;display:inline-flex;align-items:center;justify-content:center;font-size:0.85rem;transition:all .15s; }
+        .btn-edit { background:rgba(251,191,36,0.15);color:var(--warning); }
+        .btn-edit:hover { background:var(--warning);color:#000; }
+        .btn-del { background:rgba(248,113,113,0.15);color:var(--danger); }
+        .btn-del:hover { background:var(--danger);color:#fff; }
+
+        /* NAVBAR */
+        .topbar { background:var(--surface);border-bottom:1px solid var(--border);padding:0.85rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;backdrop-filter:blur(10px); }
+        .topbar-brand { font-size:1rem;font-weight:700;display:flex;align-items:center;gap:0.6rem; }
+        .brand-dot { width:8px;height:8px;background:var(--accent);border-radius:50%;box-shadow:0 0 8px var(--accent);animation:pulse 2s infinite; }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+        .user-chip { background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:0.35rem 0.9rem;font-size:0.8rem;color:var(--muted);display:flex;align-items:center;gap:0.5rem;cursor:pointer;transition:border-color .2s; }
+        .user-chip:hover { border-color:var(--accent); }
+
+        /* TABS NAV */
+        .nav-tabs-custom { display:flex;gap:0.5rem;margin-bottom:1.5rem; }
+        .nav-tab { padding:0.5rem 1.2rem;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:0.85rem;font-family:'Sora',sans-serif;cursor:pointer;transition:all .2s; }
+        .nav-tab.active { background:var(--accent);color:var(--primary);font-weight:700;border-color:var(--accent); }
+        .nav-tab:hover:not(.active) { border-color:var(--accent);color:var(--accent); }
+
+        /* LAYOUT */
+        #app { display:none;position:relative;z-index:1; }
+        .app-body { max-width:1300px;margin:0 auto;padding:2rem 1.5rem; }
+        .section { display:none; }
+        .section.active { display:block; }
+
+        /* PANELS */
+        .panel { background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden; }
+        .panel-header { padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between; }
+        .panel-title { font-size:0.9rem;font-weight:600;display:flex;align-items:center;gap:0.5rem; }
+        .panel-body { padding:1.25rem; }
+        .form-label { font-size:0.78rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:0.4rem; }
+
+        /* TABLA */
+        .data-table { width:100%;border-collapse:separate;border-spacing:0 4px; }
+        .data-table thead th { font-size:0.75rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:0.5rem 1rem;border:none;background:transparent; }
+        .data-table tbody tr { background:var(--surface2);transition:background .15s; }
+        .data-table tbody tr:hover { background:rgba(56,189,248,0.06); }
+        .data-table tbody td { padding:0.75rem 1rem;border:none;font-size:0.88rem;vertical-align:middle; }
+        .data-table tbody tr td:first-child { border-radius:10px 0 0 10px; }
+        .data-table tbody tr td:last-child { border-radius:0 10px 10px 0; }
+        .badge-id { background:rgba(56,189,248,0.1);color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:0.78rem;padding:0.25rem 0.6rem;border-radius:6px; }
+        .badge-entrada { background:rgba(52,211,153,0.15);color:var(--success);padding:0.2rem 0.6rem;border-radius:6px;font-size:0.78rem; }
+        .badge-salida { background:rgba(248,113,113,0.15);color:var(--danger);padding:0.2rem 0.6rem;border-radius:6px;font-size:0.78rem; }
+
+        /* STATS */
+        .stat-card { background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;display:flex;align-items:center;gap:1rem; }
+        .stat-icon { width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0; }
+        .stat-num { font-size:1.5rem;font-weight:700;line-height:1;font-family:'JetBrains Mono',monospace; }
+        .stat-label { font-size:0.78rem;color:var(--muted);margin-top:0.2rem; }
+
+        /* SALDO LIVE */
+        .saldo-card { background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;display:flex;align-items:center;justify-content:space-between;transition:all .3s; }
+        .saldo-card.updated { border-color:var(--accent);box-shadow:0 0 12px rgba(56,189,248,0.2); }
+        .ws-dot { width:8px;height:8px;border-radius:50%;background:var(--danger);display:inline-block;margin-right:6px; }
+        .ws-dot.live { background:var(--success);box-shadow:0 0 8px var(--success);animation:pulse 1.5s infinite; }
+
+        /* TOAST */
+        #toastZone { position:fixed;top:1.2rem;right:1.2rem;z-index:9999;display:flex;flex-direction:column;gap:0.5rem; }
+        .toast-item { background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:0.8rem 1.2rem;display:flex;align-items:center;gap:0.7rem;font-size:0.88rem;min-width:260px;box-shadow:0 8px 30px rgba(0,0,0,0.3);animation:toastIn .3s ease both; }
+        @keyframes toastIn { from{opacity:0;transform:translateX(20px)} to{opacity:1;transform:translateX(0)} }
+
+        .empty-state { text-align:center;padding:3rem 1rem;color:var(--muted); }
+        .empty-state i { font-size:2.5rem;margin-bottom:0.8rem;opacity:.3;display:block; }
+        .editing-banner { background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.3);border-radius:10px;padding:0.5rem 1rem;font-size:0.82rem;color:var(--warning);display:none;align-items:center;gap:0.5rem;margin-bottom:1rem; }
+    </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginDiv">
+    <div class="login-card">
+        <div class="login-logo">📦</div>
+        <div class="login-title">Bienvenido</div>
+        <div class="login-sub">Sistema Kardex · ManProducto</div>
+
+        <!-- PESTAÑAS -->
+        <div class="login-tabs">
+            <button class="login-tab active" onclick="switchLoginTab('tabLogin', this)">Ingresar</button>
+            <button class="login-tab" onclick="switchLoginTab('tabRegister', this)">Crear cuenta</button>
+        </div>
+
+        <!-- PANEL: LOGIN -->
+        <div id="tabLogin">
+            <div class="mb-3">
+                <label class="form-label">Usuario</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-person"></i></span>
+                    <input type="text" id="user" class="form-control" placeholder="Ingresa tu usuario">
+                </div>
+            </div>
+            <div class="mb-4">
+                <label class="form-label">Contraseña</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                    <input type="password" id="pass" class="form-control" placeholder="••••••••"
+                           onkeydown="if(event.key==='Enter') login()">
+                </div>
+            </div>
+            <button class="btn btn-accent w-100" onclick="login()">
+                <i class="bi bi-arrow-right-circle me-2"></i>Ingresar
+            </button>
+        </div>
+
+        <!-- PANEL: REGISTRO -->
+        <div id="tabRegister" style="display:none">
+            <div class="mb-3">
+                <label class="form-label">Usuario nuevo</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-person-plus"></i></span>
+                    <input type="text" id="regUser" class="form-control" placeholder="Elige un nombre de usuario">
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Contraseña</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                    <input type="password" id="regPass" class="form-control" placeholder="••••••••">
+                </div>
+            </div>
+            <div class="mb-4">
+                <label class="form-label">Confirmar contraseña</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                    <input type="password" id="regPass2" class="form-control" placeholder="Repite la contraseña"
+                           onkeydown="if(event.key==='Enter') registrar()">
+                </div>
+            </div>
+            <button class="btn btn-accent w-100" onclick="registrar()">
+                <i class="bi bi-person-check me-2"></i>Crear cuenta
+            </button>
+        </div>
+
+    </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+    <div class="topbar">
+        <div class="topbar-brand">
+            <div class="brand-dot"></div>
+            ManProducto · Kardex
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <span style="font-size:0.8rem;color:var(--muted)">
+                <span class="ws-dot" id="wsDot"></span><span id="wsLabel">Desconectado</span>
+            </span>
+            <div class="user-chip" onclick="cerrarSesion()">
+                <i class="bi bi-person-circle"></i>
+                <span id="userLabel">—</span>
+                <i class="bi bi-box-arrow-right"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-body">
+
+        <!-- TABS -->
+        <div class="nav-tabs-custom">
+            <button class="nav-tab active" onclick="showTab('tabProductos', this)">
+                <i class="bi bi-box me-1"></i>Productos
+            </button>
+            <button class="nav-tab" onclick="showTab('tabMovimientos', this)">
+                <i class="bi bi-arrow-left-right me-1"></i>Movimientos
+            </button>
+            <button class="nav-tab" onclick="showTab('tabSaldos', this)">
+                <i class="bi bi-speedometer2 me-1"></i>Saldos en Vivo
+            </button>
+        </div>
+
+        <!-- ══ TAB: PRODUCTOS ══ -->
+        <div id="tabProductos" class="section active">
+            <div class="row g-3 mb-4">
+                <div class="col-sm-4">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background:rgba(56,189,248,0.1);color:var(--accent)"><i class="bi bi-box"></i></div>
+                        <div><div class="stat-num" id="statProductos">0</div><div class="stat-label">Total productos</div></div>
+                    </div>
+                </div>
+            </div>
+            <div class="row g-3">
+                <!-- Formulario -->
+                <div class="col-lg-4">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div class="panel-title"><i class="bi bi-plus-circle" style="color:var(--accent)"></i>Datos del Producto</div>
+                            <button class="btn btn-outline-accent" onclick="limpiarProducto()" style="padding:0.3rem 0.8rem;font-size:0.8rem"><i class="bi bi-arrow-counterclockwise"></i></button>
+                        </div>
+                        <div class="panel-body">
+                            <div class="editing-banner" id="editBannerProd">
+                                <i class="bi bi-pencil-square"></i> Modo edición · <span id="editIdProd" style="font-family:monospace"></span>
+                            </div>
+                            <input type="hidden" id="codiProd">
+                            <div class="mb-3">
+                                <label class="form-label">Nombre del Producto</label>
+                                <input type="text" id="nombProd" class="form-control" placeholder="Ej: Arroz 1kg">
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label">Precio (S/.)</label>
+                                <input type="number" id="precProd" class="form-control" placeholder="0.00" step="0.01" min="0">
+                            </div>
+                            <button class="btn btn-accent w-100" onclick="guardarProducto()">
+                                <i class="bi bi-floppy me-2"></i>Guardar Producto
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Tabla -->
+                <div class="col-lg-8">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div class="panel-title"><i class="bi bi-table" style="color:var(--accent2)"></i>Lista de Productos</div>
+                            <button class="btn btn-outline-accent" onclick="listarProductos()"><i class="bi bi-arrow-clockwise me-1"></i>Actualizar</button>
+                        </div>
+                        <div class="panel-body" style="padding:0.75rem">
+                            <div style="overflow-x:auto">
+                                <table class="data-table">
+                                    <thead><tr><th>ID</th><th>Nombre</th><th>Precio</th><th style="text-align:right">Acciones</th></tr></thead>
+                                    <tbody id="tablaProductos">
+                                    <tr><td colspan="4"><div class="empty-state"><i class="bi bi-box"></i>Cargando...</div></td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ TAB: MOVIMIENTOS ══ -->
+        <div id="tabMovimientos" class="section">
+            <div class="row g-3">
+                <div class="col-lg-4">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div class="panel-title"><i class="bi bi-arrow-left-right" style="color:var(--accent)"></i>Registrar Movimiento</div>
+                        </div>
+                        <div class="panel-body">
+                            <div class="mb-3">
+                                <label class="form-label">Producto</label>
+                                <select id="movCodiProd" class="form-select"></select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Tipo de Operación</label>
+                                <select id="movTipo" class="form-select">
+                                    <option value="1">📥 Entrada (agrega)</option>
+                                    <option value="0">📤 Salida (resta)</option>
+                                </select>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label">Cantidad</label>
+                                <input type="number" id="movCant" class="form-control" placeholder="0" min="1">
+                            </div>
+                            <button class="btn btn-accent w-100" onclick="registrarMovimiento()">
+                                <i class="bi bi-check-circle me-2"></i>Registrar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div class="panel-title"><i class="bi bi-journal-text" style="color:var(--accent2)"></i>Historial de Movimientos</div>
+                            <button class="btn btn-outline-accent" onclick="listarMovimientos()"><i class="bi bi-arrow-clockwise me-1"></i>Actualizar</button>
+                        </div>
+                        <div class="panel-body" style="padding:0.75rem">
+                            <div style="overflow-x:auto">
+                                <table class="data-table">
+                                    <thead><tr><th>ID</th><th>Producto</th><th>Tipo</th><th>Cantidad</th><th>Saldo</th></tr></thead>
+                                    <tbody id="tablaMovimientos">
+                                    <tr><td colspan="5"><div class="empty-state"><i class="bi bi-journal"></i>Sin movimientos</div></td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ TAB: SALDOS EN VIVO ══ -->
+        <div id="tabSaldos" class="section">
+            <div class="panel mb-3">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <i class="bi bi-broadcast" style="color:var(--accent)"></i>
+                        Saldos en Tiempo Real
+                    </div>
+                    <span style="font-size:0.8rem;color:var(--muted)">Se actualiza automáticamente vía WebSocket</span>
+                </div>
+                <div class="panel-body">
+                    <div id="saldosGrid" class="row g-3">
+                        <div class="col-12"><div class="empty-state"><i class="bi bi-speedometer2"></i>Esperando datos...</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div id="toastZone"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sockjs-client@1.6.1/dist/sockjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+<script>
+
+    const BASE = "";
+    let stompClient = null;
+    let productos = [];
+
+    // ── TOAST ──
+    function toast(msg, tipo = "success") {
+        const icons = { success:"✅", danger:"❌", warning:"⚠️", info:"ℹ️" };
+        const el = document.createElement("div");
+        el.className = "toast-item";
+        el.innerHTML = `<span>${icons[tipo]||"ℹ️"}</span><span>${msg}</span>`;
+        document.getElementById("toastZone").appendChild(el);
+        setTimeout(() => el.remove(), 3500);
+    }
+
+    // ── TABS APP ──
+    function showTab(id, btn) {
+        document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+        document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
+        document.getElementById(id).classList.add("active");
+        btn.classList.add("active");
+        if (id === "tabMovimientos") cargarSelectProductos();
+        if (id === "tabSaldos") cargarSaldos();
+    }
+
+    // ── TABS LOGIN ──
+    // FIX: función movida al scope global (antes estaba anidada dentro de renderSaldos)
+    function switchLoginTab(tabId, btn) {
+        document.getElementById('tabLogin').style.display    = tabId === 'tabLogin'    ? 'block' : 'none';
+        document.getElementById('tabRegister').style.display = tabId === 'tabRegister' ? 'block' : 'none';
+        document.querySelectorAll('.login-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
+    // ── REGISTRO ──
+    // FIX: función movida al scope global (antes estaba anidada dentro de renderSaldos)
+    async function registrar() {
+        const usuario = document.getElementById('regUser').value.trim();
+        const pass    = document.getElementById('regPass').value;
+        const pass2   = document.getElementById('regPass2').value;
+
+        if (!usuario || !pass)  { toast('Completa todos los campos', 'warning'); return; }
+        if (pass !== pass2)     { toast('Las contraseñas no coinciden', 'danger'); return; }
+
+        try {
+            const res = await fetch('/api/usuarios', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ logiUsua: usuario, passUsua: pass })
+            });
+            if (!res.ok) throw new Error();
+            toast('Cuenta creada correctamente ✓', 'success');
+            document.getElementById('regUser').value  = '';
+            document.getElementById('regPass').value  = '';
+            document.getElementById('regPass2').value = '';
+            switchLoginTab('tabLogin', document.querySelectorAll('.login-tab')[0]);
+        } catch {
+            toast('Error al crear la cuenta', 'danger');
+        }
+    }
+
+    // ── LOGIN ──
+    function login() {
+        const data = { user: document.getElementById("user").value.trim(), pass: document.getElementById("pass").value };
+        if (!data.user || !data.pass) { toast("Completa todos los campos", "warning"); return; }
+        fetch(BASE + "/api/usuarios/login", {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data)
+        })
+        .then(r => r.json())
+        .then(resp => {
+            if (resp.codiUsua) {
+                document.getElementById("userLabel").textContent = resp.logiUsua;
+                document.getElementById("loginDiv").style.display = "none";
+                document.getElementById("app").style.display = "block";
+                listarProductos();
+                conectarWebSocket();
+                toast("Bienvenido, " + resp.logiUsua);
+            } else {
+                toast(resp.mensaje || "Credenciales incorrectas", "danger");
+            }
+        })
+        .catch(() => toast("No se pudo conectar al servidor", "danger"));
+    }
+
+    function cerrarSesion() {
+        if (!confirm("¿Cerrar sesión?")) return;
+        if (stompClient) stompClient.disconnect();
+        document.getElementById("app").style.display = "none";
+        document.getElementById("loginDiv").style.display = "flex";
+        document.getElementById("user").value = "";
+        document.getElementById("pass").value = "";
+    }
+
+    // ── WEBSOCKET ──
+    function conectarWebSocket() {
+        const socket = new SockJS(window.location.origin + "/ws");
+        stompClient = Stomp.over(socket);
+        stompClient.debug = null;
+        stompClient.connect({}, function() {
+            document.getElementById("wsDot").classList.add("live");
+            document.getElementById("wsLabel").textContent = "En vivo";
+
+            stompClient.subscribe("/topic/saldos", function(msg) {
+                if (productos.length === 0) {
+                    fetch(BASE + "/api/productos")
+                        .then(r => r.json())
+                        .then(data => { productos = data; renderSaldos(JSON.parse(msg.body)); });
+                } else {
+                    renderSaldos(JSON.parse(msg.body));
+                }
+            });
+
+            stompClient.subscribe("/topic/productos", function(msg) {
+                productos = JSON.parse(msg.body);
+                document.getElementById("statProductos").textContent = productos.length;
+                renderTablaProductos(productos);
+                toast("📦 Productos actualizados", "info");
+            });
+
+            stompClient.subscribe("/topic/movimientos", function(msg) {
+                const movimientos = JSON.parse(msg.body);
+                const prodMap = {};
+                productos.forEach(p => prodMap[p.codiProd] = p.nombProd);
+                if (movimientos.length === 0) {
+                    document.getElementById("tablaMovimientos").innerHTML =
+                        `<tr><td colspan="5"><div class="empty-state"><i class="bi bi-journal"></i>Sin movimientos</div></td></tr>`;
+                    return;
+                }
+                let html = "";
+                movimientos.forEach(k => {
+                    const tipo = k.tipoOper === 1
+                        ? `<span class="badge-entrada">📥 Entrada</span>`
+                        : `<span class="badge-salida">📤 Salida</span>`;
+                    html += `<tr>
+                        <td><span class="badge-id">#${k.codiKard}</span></td>
+                        <td>${prodMap[k.codiProd] || "Prod #"+k.codiProd}</td>
+                        <td>${tipo}</td>
+                        <td style="font-family:'JetBrains Mono',monospace">${k.cantProd}</td>
+                        <td style="font-family:'JetBrains Mono',monospace;color:var(--success)">${k.saldProd}</td>
+                    </tr>`;
+                });
+                document.getElementById("tablaMovimientos").innerHTML = html;
+            });
+        });
+    }
+
+    // ── PRODUCTOS ──
+    function renderTablaProductos(data) {
+        if (data.length === 0) {
+            document.getElementById("tablaProductos").innerHTML =
+                `<tr><td colspan="4"><div class="empty-state"><i class="bi bi-inbox"></i>Sin productos</div></td></tr>`;
+            return;
+        }
+        let html = "";
+        data.forEach(p => {
+            html += `<tr>
+                <td><span class="badge-id">#${p.codiProd}</span></td>
+                <td>${p.nombProd}</td>
+                <td style="font-family:'JetBrains Mono',monospace">S/. ${p.precProd.toFixed(2)}</td>
+                <td style="text-align:right">
+                    <button class="btn-icon btn-edit me-1" onclick="editarProducto(${p.codiProd})"><i class="bi bi-pencil"></i></button>
+                    <button class="btn-icon btn-del" onclick="eliminarProducto(${p.codiProd})"><i class="bi bi-trash"></i></button>
+                </td>
+            </tr>`;
+        });
+        document.getElementById("tablaProductos").innerHTML = html;
+    }
+
+    function listarProductos() {
+        fetch(BASE + "/api/productos")
+            .then(r => r.json())
+            .then(data => {
+                productos = data;
+                document.getElementById("statProductos").textContent = data.length;
+                renderTablaProductos(data);
+            })
+            .catch(() => toast("Error al cargar productos", "danger"));
+    }
+
+ function guardarProducto() {
+
+    const id = document.getElementById("codiProd").value;
+
+    const prod = {
+        nombProd: document.getElementById("nombProd").value.trim(),
+        precProd: parseFloat(document.getElementById("precProd").value)
+    };
+
+    // Validar campos vacíos
+    if (!prod.nombProd || isNaN(prod.precProd)) {
+        toast("Completa todos los campos", "warning");
+        return;
+    }
+
+    // Validar precio positivo
+    if (prod.precProd < 0) {
+        toast("El precio no puede ser negativo", "danger");
+        return;
+    }
+
+    const method = id ? "PUT" : "POST";
+
+    const url = id
+        ? `${BASE}/api/productos/${id}`
+        : `${BASE}/api/productos`;
+
+    fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(prod)
+    })
+    .then(r => {
+        if (!r.ok) throw new Error();
+        return r.json();
+    })
+    .then(() => {
+        toast(id ? "Producto actualizado ✔" : "Producto creado ✔");
+        limpiarProducto();
+        listarProductos();
+    })
+    .catch(() => toast("Error al guardar", "danger"));
+}
+
+    function editarProducto(id) {
+        fetch(`${BASE}/api/productos/${id}`)
+            .then(r => r.json())
+            .then(p => {
+                document.getElementById("codiProd").value = p.codiProd;
+                document.getElementById("nombProd").value = p.nombProd;
+                document.getElementById("precProd").value = p.precProd;
+                const b = document.getElementById("editBannerProd");
+                b.style.display = "flex";
+                document.getElementById("editIdProd").textContent = "#" + id;
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            });
+    }
+
+    function eliminarProducto(id) {
+        if (!confirm("¿Eliminar este producto?")) return;
+        fetch(`${BASE}/api/productos/${id}`, { method: "DELETE" })
+            .then(() => { toast("Producto eliminado", "warning"); listarProductos(); })
+            .catch(() => toast("Error al eliminar", "danger"));
+    }
+
+    function limpiarProducto() {
+        ["codiProd","nombProd","precProd"].forEach(id => document.getElementById(id).value = "");
+        document.getElementById("editBannerProd").style.display = "none";
+    }
+
+    // ── MOVIMIENTOS ──
+    function cargarSelectProductos() {
+        fetch(BASE + "/api/productos")
+            .then(r => r.json())
+            .then(data => {
+                const sel = document.getElementById("movCodiProd");
+                sel.innerHTML = data.map(p => `<option value="${p.codiProd}">${p.nombProd}</option>`).join("");
+            });
+    }
+
+    function listarMovimientos() {
+        fetch(BASE + "/api/kardex")
+            .then(r => r.json())
+            .then(data => {
+                if (data.length === 0) {
+                    document.getElementById("tablaMovimientos").innerHTML =
+                        `<tr><td colspan="5"><div class="empty-state"><i class="bi bi-journal"></i>Sin movimientos</div></td></tr>`;
+                    return;
+                }
+                const prodMap = {};
+                productos.forEach(p => prodMap[p.codiProd] = p.nombProd);
+                let html = "";
+                data.forEach(k => {
+                    const tipo = k.tipoOper === 1
+                        ? `<span class="badge-entrada">📥 Entrada</span>`
+                        : `<span class="badge-salida">📤 Salida</span>`;
+                    html += `<tr>
+                        <td><span class="badge-id">#${k.codiKard}</span></td>
+                        <td>${prodMap[k.codiProd] || "Prod #"+k.codiProd}</td>
+                        <td>${tipo}</td>
+                        <td style="font-family:'JetBrains Mono',monospace">${k.cantProd}</td>
+                        <td style="font-family:'JetBrains Mono',monospace;color:var(--success)">${k.saldProd}</td>
+                    </tr>`;
+                });
+                document.getElementById("tablaMovimientos").innerHTML = html;
+            })
+            .catch(() => toast("Error al cargar movimientos", "danger"));
+    }
+
+    function registrarMovimiento() {
+        const cantInput = parseInt(document.getElementById("movCant").value);
+        if (isNaN(cantInput) || cantInput <= 0) {
+            toast("La cantidad debe ser mayor a 0", "warning");
+            return;
+        }
+        const k = {
+            codiProd: parseInt(document.getElementById("movCodiProd").value),
+            tipoOper: parseInt(document.getElementById("movTipo").value),
+            cantProd: cantInput
+        };
+        fetch(BASE + "/api/kardex", {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(k)
+        })
+        .then(r => {
+            if (!r.ok) return r.text().then(t => { throw new Error(t) });
+            return r.json();
+        })
+        .then(() => {
+            toast("Movimiento registrado ✔");
+            document.getElementById("movCant").value = "";
+            if (!stompClient || !stompClient.connected) listarMovimientos();
+        })
+        .catch(() => {
+    toast("No se puede realizar la acción porque el stock no alcanza", "danger");
+});
+    }
+
+    // ── SALDOS EN VIVO ──
+    function cargarSaldos() {
+        fetch(BASE + "/api/kardex/saldos")
+            .then(r => r.json())
+            .then(data => renderSaldos(data))
+            .catch(() => {});
+    }
+
+    function renderSaldos(saldos) {
+        const prodMap = {};
+        productos.forEach(p => prodMap[p.codiProd] = p.nombProd);
+
+        if (saldos.length === 0) {
+            document.getElementById("saldosGrid").innerHTML =
+                `<div class="col-12"><div class="empty-state"><i class="bi bi-inbox"></i>Sin saldos aún</div></div>`;
+            return;
+        }
+
+        let html = "";
+        saldos.forEach(s => {
+            const nombre = prodMap[s.codiProd] || "Producto #" + s.codiProd;
+            const color = s.saldProd > 10 ? "var(--success)" : s.saldProd > 0 ? "var(--warning)" : "var(--danger)";
+            html += `<div class="col-md-4 col-sm-6">
+                <div class="saldo-card" id="saldo-${s.codiProd}">
+                    <div>
+                        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:0.3rem">${nombre}</div>
+                        <div style="font-size:1.8rem;font-weight:700;font-family:'JetBrains Mono',monospace;color:${color}">${s.saldProd}</div>
+                        <div style="font-size:0.75rem;color:var(--muted)">unidades en stock</div>
+                    </div>
+                    <i class="bi bi-box-seam" style="font-size:2rem;color:${color};opacity:0.4"></i>
+                </div>
+            </div>`;
+        });
+        document.getElementById("saldosGrid").innerHTML = html;
+
+        saldos.forEach(s => {
+            const card = document.getElementById("saldo-" + s.codiProd);
+            if (card) {
+                card.classList.add("updated");
+                setTimeout(() => card.classList.remove("updated"), 2000);
+            }
+        });
+    } // ← cierre correcto de renderSaldos
+
+</script>
+</body>
+</html>
